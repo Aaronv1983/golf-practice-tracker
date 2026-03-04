@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a0a0a">
+<title>Golf Practice Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0a;--s1:#141414;--s2:#1c1c1c;--brd:#2a2a2a;--grn:#22c55e;--gd:rgba(34,197,94,.15);--red:#e52020;--rg:rgba(229,32,32,.15);--yel:#eab308;--yd:rgba(234,179,8,.15);--blu:#3b82f6;--bd:rgba(59,130,246,.15);--t1:#f0f0f0;--t2:#999;--t3:#555;--fd:'Bebas Neue',sans-serif;--fb:'DM Sans',sans-serif;--sb:env(safe-area-inset-bottom,0px)}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--t1);font-family:var(--fb);height:100%;overflow:hidden}
+body{display:flex;flex-direction:column}
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;padding-top:max(12px,env(safe-area-inset-top));background:var(--bg);border-bottom:1px solid var(--brd);flex-shrink:0;z-index:100}
+.hdr-b{display:flex;align-items:center;gap:10px}
+.hdr-logo{width:32px;height:32px;background:var(--grn);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.hdr-t{font-family:var(--fd);font-size:22px;letter-spacing:2px}.hdr-t span{color:var(--grn)}
+.hdr-d{font-size:12px;color:var(--t2);font-weight:500;background:var(--s1);padding:4px 10px;border-radius:20px}
+.tc{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}.tc::-webkit-scrollbar{display:none}
+.pg{display:none;padding:16px 20px;padding-bottom:calc(100px + var(--sb))}.pg.act{display:block;animation:fu .2s ease}
+@keyframes fu{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.bn{display:flex;background:var(--s1);border-top:1px solid var(--brd);padding-bottom:var(--sb);flex-shrink:0;z-index:100}
+.ni{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 0 8px;cursor:pointer;border:none;background:none;color:var(--t3);font-size:9px;font-family:var(--fb);font-weight:600;letter-spacing:.5px;text-transform:uppercase;transition:color .2s;position:relative}
+.ni.act{color:var(--grn)}.ni.act::before{content:'';position:absolute;top:0;left:20%;right:20%;height:2px;background:var(--grn);border-radius:0 0 2px 2px}
+.ni svg{width:20px;height:20px}
+.sl{font-family:var(--fd);font-size:13px;letter-spacing:3px;color:var(--grn);margin-bottom:10px;text-transform:uppercase}
+.cd{background:var(--s1);border:1px solid var(--brd);border-radius:14px;padding:14px;margin-bottom:10px}
+.ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.ct{font-family:var(--fd);font-size:18px;letter-spacing:1px}
+.bg{font-size:10px;font-weight:700;padding:3px 8px;border-radius:20px;letter-spacing:.5px;text-transform:uppercase}
+/* Stats Grid */
+.sg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.si{background:var(--s2);border-radius:10px;padding:12px 8px;text-align:center}
+.sv{font-family:var(--fd);font-size:28px;letter-spacing:1px}
+.sl2{font-size:9px;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+/* Round Entry */
+.re-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.re-item{background:var(--s2);border-radius:10px;padding:12px}
+.re-label{font-size:10px;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.re-input{display:flex;align-items:center;gap:8px}
+.re-btn{width:32px;height:32px;border-radius:8px;border:none;background:var(--s1);color:var(--t1);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.re-btn:active{background:var(--grn);color:#000}
+.re-val{font-family:var(--fd);font-size:24px;flex:1;text-align:center}
+.re-full{grid-column:span 2}
+/* Drill Cards */
+.drill{background:var(--s1);border:1px solid var(--brd);border-radius:12px;padding:14px;margin-bottom:10px}
+.drill-h{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.drill-icon{width:36px;height:36px;border-radius:8px;background:var(--gd);color:var(--grn);display:flex;align-items:center;justify-content:center;font-size:18px}
+.drill-t{font-weight:600;font-size:14px}
+.drill-cat{font-size:10px;color:var(--t2);margin-top:2px}
+.drill-desc{font-size:12px;color:var(--t2);line-height:1.5}
+.drill-time{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--grn);margin-top:8px;padding:4px 8px;background:var(--gd);border-radius:6px}
+/* History */
+.round-card{background:var(--s1);border:1px solid var(--brd);border-radius:12px;padding:14px;margin-bottom:10px}
+.round-date{font-family:var(--fd);font-size:14px;letter-spacing:1px;color:var(--grn);margin-bottom:8px}
+.round-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.rs{text-align:center;padding:8px 4px;background:var(--s2);border-radius:6px}
+.rs-val{font-family:var(--fd);font-size:18px}
+.rs-lbl{font-size:8px;color:var(--t3);text-transform:uppercase;letter-spacing:.3px}
+/* Progress bars */
+.pb-wrap{margin-top:10px}
+.pb-label{display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px}
+.pb-label span:first-child{color:var(--t2)}
+.pb-label span:last-child{font-weight:600}
+.pb-bar{height:6px;background:var(--s2);border-radius:3px;overflow:hidden}
+.pb-fill{height:100%;border-radius:3px;transition:width .4s ease}
+/* Modal */
+.mo{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;align-items:flex-end;justify-content:center}.mo.op{display:flex}
+.ms{background:var(--s1);border-radius:18px 18px 0 0;width:100%;max-width:500px;max-height:85vh;overflow-y:auto;padding:20px;padding-bottom:calc(20px + var(--sb));animation:su .3s ease}
+@keyframes su{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.mh{width:36px;height:4px;border-radius:2px;background:var(--brd);margin:0 auto 14px}
+.mtl{font-family:var(--fd);font-size:20px;letter-spacing:1px;margin-bottom:14px}
+.bp{width:100%;padding:12px;background:var(--grn);border:none;border-radius:10px;color:#000;font-size:14px;font-weight:700;font-family:var(--fb);cursor:pointer;margin-top:10px}
+.bs{width:100%;padding:10px;background:var(--s2);border:1px solid var(--brd);border-radius:10px;color:var(--t2);font-size:13px;font-weight:600;font-family:var(--fb);cursor:pointer;margin-top:6px}
+/* FAB */
+.fab{position:fixed;bottom:calc(76px + var(--sb));right:16px;width:52px;height:52px;border-radius:14px;background:var(--grn);border:none;color:#000;font-size:24px;cursor:pointer;box-shadow:0 4px 20px rgba(34,197,94,.4);display:flex;align-items:center;justify-content:center;z-index:90}
+.fab:active{transform:scale(.92)}
+/* Tip card */
+.tip{background:linear-gradient(135deg,var(--gd),transparent);border:1px solid rgba(34,197,94,.2);border-radius:12px;padding:14px;margin-bottom:10px}
+.tip-icon{font-size:18px;margin-bottom:6px}
+.tip-t{font-weight:600;font-size:13px;margin-bottom:4px}
+.tip-desc{font-size:12px;color:var(--t2);line-height:1.5}
+/* Empty state */
+.empty{text-align:center;padding:40px 20px;color:var(--t3)}
+.empty-icon{font-size:48px;margin-bottom:12px;opacity:.5}
+.empty-t{font-size:14px;margin-bottom:4px;color:var(--t2)}
+.empty-sub{font-size:12px}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="hdr-b">
+    <div class="hdr-logo">⛳</div>
+    <div class="hdr-t">GOLF <span>TRACKER</span></div>
+  </div>
+  <div class="hdr-d" id="avgScore">--</div>
+</header>
+
+<div class="tc">
+  <!-- Dashboard -->
+  <div class="pg act" id="pg-dash">
+    <div class="sl">Overview</div>
+    
+    <div class="cd">
+      <div class="ch">
+        <div class="ct">This Month</div>
+        <div class="bg" style="background:var(--gd);color:var(--grn)" id="roundCount">0 rounds</div>
+      </div>
+      <div class="sg">
+        <div class="si">
+          <div class="sv" id="avgFIR">--%</div>
+          <div class="sl2">Fairways</div>
+        </div>
+        <div class="si">
+          <div class="sv" id="avgGIR">--%</div>
+          <div class="sl2">Greens</div>
+        </div>
+        <div class="si">
+          <div class="sv" id="avgPutts">--</div>
+          <div class="sl2">Putts/Rnd</div>
+        </div>
+      </div>
+      <div class="pb-wrap">
+        <div class="pb-label"><span>3-Putts Avg</span><span id="avg3P">--</span></div>
+        <div class="pb-bar"><div class="pb-fill" id="pb3P" style="width:0;background:var(--red)"></div></div>
+      </div>
+      <div class="pb-wrap">
+        <div class="pb-label"><span>Penalties Avg</span><span id="avgPen">--</span></div>
+        <div class="pb-bar"><div class="pb-fill" id="pbPen" style="width:0;background:var(--yel)"></div></div>
+      </div>
+    </div>
+
+    <div class="tip">
+      <div class="tip-icon">💡</div>
+      <div class="tip-t">Alex's Tip</div>
+      <div class="tip-desc">"Focus on fewer bogeys, not more birdies. Track your 3-putts and penalties — that's where strokes are truly lost."</div>
+    </div>
+
+    <div class="sl" style="margin-top:16px">Recent Rounds</div>
+    <div id="recentRounds">
+      <div class="empty">
+        <div class="empty-icon">🏌️</div>
+        <div class="empty-t">No rounds logged yet</div>
+        <div class="empty-sub">Tap + to log your first round</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Log Round -->
+  <div class="pg" id="pg-log">
+    <div class="sl">Log Round</div>
+    
+    <div class="cd">
+      <div class="ct" style="margin-bottom:12px">Round Stats</div>
+      
+      <div class="re-grid">
+        <div class="re-item">
+          <div class="re-label">Fairways Hit (of 14)</div>
+          <div class="re-input">
+            <button class="re-btn" onclick="adj('fir',-1)">−</button>
+            <div class="re-val" id="v-fir">7</div>
+            <button class="re-btn" onclick="adj('fir',1)">+</button>
+          </div>
+        </div>
+        <div class="re-item">
+          <div class="re-label">Greens in Reg (of 18)</div>
+          <div class="re-input">
+            <button class="re-btn" onclick="adj('gir',-1)">−</button>
+            <div class="re-val" id="v-gir">9</div>
+            <button class="re-btn" onclick="adj('gir',1)">+</button>
+          </div>
+        </div>
+        <div class="re-item">
+          <div class="re-label">Total Putts</div>
+          <div class="re-input">
+            <button class="re-btn" onclick="adj('putts',-1)">−</button>
+            <div class="re-val" id="v-putts">32</div>
+            <button class="re-btn" onclick="adj('putts',1)">+</button>
+          </div>
+        </div>
+        <div class="re-item">
+          <div class="re-label">3-Putts</div>
+          <div class="re-input">
+            <button class="re-btn" onclick="adj('threePutts',-1)">−</button>
+            <div class="re-val" id="v-threePutts">2</div>
+            <button class="re-btn" onclick="adj('threePutts',1)">+</button>
+          </div>
+        </div>
+        <div class="re-item">
+          <div class="re-label">Penalty Strokes</div>
+          <div class="re-input">
+            <button class="re-btn" onclick="adj('penalties',-1)">−</button>
+            <div class="re-val" id="v-penalties">1</div>
+            <button class="re-btn" onclick="adj('penalties',1)">+</button>
+          </div>
+        </div>
+        <div class="re-item">
+          <div class="re-label">Missed GIR &lt;70yds</div>
+          <div class="re-input">
+            <button class="re-btn" onclick="adj('missedShort',-1)">−</button>
+            <div class="re-val" id="v-missedShort">3</div>
+            <button class="re-btn" onclick="adj('missedShort',1)">+</button>
+          </div>
+        </div>
+      </div>
+
+      <button class="bp" onclick="saveRound()">Save Round</button>
+    </div>
+
+    <div class="tip">
+      <div class="tip-icon">📊</div>
+      <div class="tip-t">Why These Stats?</div>
+      <div class="tip-desc">Alex tracks these specific metrics to identify where strokes are actually lost. Missed greens inside 70 yards and 3-putts are the biggest scoring killers for most amateurs.</div>
+    </div>
+  </div>
+
+  <!-- Drills -->
+  <div class="pg" id="pg-drills">
+    <div class="sl">Practice Drills</div>
+
+    <div class="drill">
+      <div class="drill-h">
+        <div class="drill-icon">🎯</div>
+        <div>
+          <div class="drill-t">Low Point Control</div>
+          <div class="drill-cat">Short Game • From Alex</div>
+        </div>
+      </div>
+      <div class="drill-desc">Focus on striking the ground in the same spot consistently. Place a tee in the ground and practice brushing the grass just in front of it. The club should bottom out after the ball position.</div>
+      <div class="drill-time">⏱ 10-15 min</div>
+    </div>
+
+    <div class="drill">
+      <div class="drill-h">
+        <div class="drill-icon">⚖️</div>
+        <div>
+          <div class="drill-t">Balance & Setup</div>
+          <div class="drill-cat">Short Game • From Alex</div>
+        </div>
+      </div>
+      <div class="drill-desc">For chips, weight should favor front foot (60/40). Hands ahead of ball, shaft leaning forward. Practice holding finish position for 3 seconds to ingrain balance.</div>
+      <div class="drill-time">⏱ 5-10 min</div>
+    </div>
+
+    <div class="drill">
+      <div class="drill-h">
+        <div class="drill-icon">📐</div>
+        <div>
+          <div class="drill-t">Swing Plane Drill</div>
+          <div class="drill-cat">Short Game • From Alex</div>
+        </div>
+      </div>
+      <div class="drill-desc">Use an alignment stick at 45° angle. Practice keeping the club moving along that plane on backswing and through-swing. Prevents getting too steep or too shallow.</div>
+      <div class="drill-time">⏱ 10 min</div>
+    </div>
+
+    <div class="drill">
+      <div class="drill-h">
+        <div class="drill-icon">🏁</div>
+        <div>
+          <div class="drill-t">Gate Putting</div>
+          <div class="drill-cat">Putting • Distance Control</div>
+        </div>
+      </div>
+      <div class="drill-desc">Set up tees as gates at 10, 20, 30 feet. Roll putts through each gate. Focus on speed control — ball should die at the hole, not race past.</div>
+      <div class="drill-time">⏱ 15 min</div>
+    </div>
+
+    <div class="drill">
+      <div class="drill-h">
+        <div class="drill-icon">🎪</div>
+        <div>
+          <div class="drill-t">60-Yard Challenge</div>
+          <div class="drill-cat">Wedges • Scoring Zone</div>
+        </div>
+      </div>
+      <div class="drill-desc">Hit 10 balls from 60 yards. Track how many finish inside 20 feet. This is the scoring zone — Alex says missed greens inside 70 yards are round killers.</div>
+      <div class="drill-time">⏱ 20 min</div>
+    </div>
+
+    <div class="sl" style="margin-top:16px">Motor Pattern Process</div>
+    <div class="cd">
+      <div class="tip-desc" style="color:var(--t1)">
+        <strong>Alex's 5-Step Change Process:</strong><br><br>
+        1️⃣ <strong>Understand</strong> — Know exactly what you're changing and why<br><br>
+        2️⃣ <strong>Practice Swing</strong> — Start slow, build speed gradually<br><br>
+        3️⃣ <strong>Range</strong> — Only when practice swings are perfect<br><br>
+        4️⃣ <strong>Course</strong> — When range is consistent (routine & tempo)<br><br>
+        5️⃣ <strong>Competition</strong> — Must be solidified first<br><br>
+        <em>"Feel is not real — use video to confirm"</em>
+      </div>
+    </div>
+  </div>
+
+  <!-- History -->
+  <div class="pg" id="pg-history">
+    <div class="sl">Round History</div>
+    <div id="allRounds">
+      <div class="empty">
+        <div class="empty-icon">📋</div>
+        <div class="empty-t">No rounds logged yet</div>
+        <div class="empty-sub">Your round history will appear here</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Resources -->
+  <div class="pg" id="pg-resources">
+    <div class="sl">Resources</div>
+    
+    <div class="cd" onclick="window.open('resources/Alex_Shattuck_2026_TGRe_Handbook.pdf')" style="cursor:pointer">
+      <div class="drill-h">
+        <div class="drill-icon" style="background:var(--bd);color:var(--blu)">📘</div>
+        <div>
+          <div class="drill-t">2026 TGRe Handbook</div>
+          <div class="drill-cat">Full training guide from Alex Shattuck</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cd" onclick="window.open('resources/How_To_Handbook.pdf')" style="cursor:pointer">
+      <div class="drill-h">
+        <div class="drill-icon" style="background:var(--bd);color:var(--blu)">📗</div>
+        <div>
+          <div class="drill-t">How To Handbook</div>
+          <div class="drill-cat">Skill development guide</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sl" style="margin-top:16px">Goals</div>
+    <div class="cd">
+      <div class="tip-desc" style="color:var(--t1)">
+        <strong>Set your 2026 goals:</strong><br><br>
+        Alex says you're 42% more likely to achieve goals if you write them down and place them somewhere visible.<br><br>
+        <em>"Inaction is an action — a decision that holds us back."</em>
+      </div>
+      <textarea id="goals" placeholder="Write your golf goals here..." style="width:100%;min-height:100px;margin-top:12px;padding:10px;background:var(--s2);border:1px solid var(--brd);border-radius:8px;color:var(--t1);font-family:var(--fb);font-size:13px;resize:vertical"></textarea>
+      <button class="bp" onclick="saveGoals()" style="margin-top:8px">Save Goals</button>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom Nav -->
+<nav class="bn">
+  <button class="ni act" data-pg="dash">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    Stats
+  </button>
+  <button class="ni" data-pg="log">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+    Log
+  </button>
+  <button class="ni" data-pg="drills">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+    Drills
+  </button>
+  <button class="ni" data-pg="history">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="10"/></svg>
+    History
+  </button>
+  <button class="ni" data-pg="resources">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg>
+    Docs
+  </button>
+</nav>
+
+<!-- FAB -->
+<button class="fab" onclick="showPage('log')">+</button>
+
+<script>
+// Data
+let rounds = JSON.parse(localStorage.getItem('golfRounds') || '[]');
+let currentRound = {fir:7,gir:9,putts:32,threePutts:2,penalties:1,missedShort:3};
+
+// Nav
+document.querySelectorAll('.ni').forEach(btn => {
+  btn.addEventListener('click', () => showPage(btn.dataset.pg));
+});
+
+function showPage(pg) {
+  document.querySelectorAll('.pg').forEach(p => p.classList.remove('act'));
+  document.querySelectorAll('.ni').forEach(n => n.classList.remove('act'));
+  document.getElementById('pg-' + pg).classList.add('act');
+  document.querySelector(`[data-pg="${pg}"]`).classList.add('act');
+}
+
+// Round entry
+function adj(field, delta) {
+  const mins = {fir:0,gir:0,putts:18,threePutts:0,penalties:0,missedShort:0};
+  const maxs = {fir:14,gir:18,putts:60,threePutts:18,penalties:10,missedShort:18};
+  currentRound[field] = Math.max(mins[field], Math.min(maxs[field], currentRound[field] + delta));
+  document.getElementById('v-' + field).textContent = currentRound[field];
+}
+
+function saveRound() {
+  const round = {
+    ...currentRound,
+    date: new Date().toISOString(),
+    id: Date.now()
+  };
+  rounds.unshift(round);
+  localStorage.setItem('golfRounds', JSON.stringify(rounds));
+  updateStats();
+  showPage('dash');
+  // Reset
+  currentRound = {fir:7,gir:9,putts:32,threePutts:2,penalties:1,missedShort:3};
+  Object.keys(currentRound).forEach(k => {
+    document.getElementById('v-' + k).textContent = currentRound[k];
+  });
+}
+
+// Stats
+function updateStats() {
+  const month = new Date().getMonth();
+  const monthRounds = rounds.filter(r => new Date(r.date).getMonth() === month);
+  
+  document.getElementById('roundCount').textContent = monthRounds.length + ' round' + (monthRounds.length !== 1 ? 's' : '');
+  
+  if (monthRounds.length > 0) {
+    const avgFir = Math.round(monthRounds.reduce((s,r) => s + r.fir, 0) / monthRounds.length / 14 * 100);
+    const avgGir = Math.round(monthRounds.reduce((s,r) => s + r.gir, 0) / monthRounds.length / 18 * 100);
+    const avgPutts = (monthRounds.reduce((s,r) => s + r.putts, 0) / monthRounds.length).toFixed(1);
+    const avg3P = (monthRounds.reduce((s,r) => s + r.threePutts, 0) / monthRounds.length).toFixed(1);
+    const avgPen = (monthRounds.reduce((s,r) => s + r.penalties, 0) / monthRounds.length).toFixed(1);
+    
+    document.getElementById('avgFIR').textContent = avgFir + '%';
+    document.getElementById('avgGIR').textContent = avgGir + '%';
+    document.getElementById('avgPutts').textContent = avgPutts;
+    document.getElementById('avg3P').textContent = avg3P;
+    document.getElementById('avgPen').textContent = avgPen;
+    document.getElementById('pb3P').style.width = Math.min(100, avg3P / 5 * 100) + '%';
+    document.getElementById('pbPen').style.width = Math.min(100, avgPen / 5 * 100) + '%';
+  }
+  
+  renderRounds();
+}
+
+function renderRounds() {
+  const recent = rounds.slice(0, 3);
+  const all = rounds;
+  
+  if (recent.length === 0) {
+    document.getElementById('recentRounds').innerHTML = `
+      <div class="empty">
+        <div class="empty-icon">🏌️</div>
+        <div class="empty-t">No rounds logged yet</div>
+        <div class="empty-sub">Tap + to log your first round</div>
+      </div>
+    `;
+  } else {
+    document.getElementById('recentRounds').innerHTML = recent.map(r => roundCard(r)).join('');
+  }
+  
+  if (all.length === 0) {
+    document.getElementById('allRounds').innerHTML = `
+      <div class="empty">
+        <div class="empty-icon">📋</div>
+        <div class="empty-t">No rounds logged yet</div>
+        <div class="empty-sub">Your round history will appear here</div>
+      </div>
+    `;
+  } else {
+    document.getElementById('allRounds').innerHTML = all.map(r => roundCard(r)).join('');
+  }
+}
+
+function roundCard(r) {
+  const d = new Date(r.date);
+  const dateStr = d.toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric'});
+  return `
+    <div class="round-card">
+      <div class="round-date">${dateStr}</div>
+      <div class="round-stats">
+        <div class="rs"><div class="rs-val">${Math.round(r.fir/14*100)}%</div><div class="rs-lbl">FIR</div></div>
+        <div class="rs"><div class="rs-val">${Math.round(r.gir/18*100)}%</div><div class="rs-lbl">GIR</div></div>
+        <div class="rs"><div class="rs-val">${r.putts}</div><div class="rs-lbl">Putts</div></div>
+        <div class="rs"><div class="rs-val">${r.threePutts}</div><div class="rs-lbl">3-Putts</div></div>
+        <div class="rs"><div class="rs-val">${r.penalties}</div><div class="rs-lbl">Pen</div></div>
+        <div class="rs"><div class="rs-val">${r.missedShort}</div><div class="rs-lbl">&lt;70yd</div></div>
+      </div>
+    </div>
+  `;
+}
+
+// Goals
+function saveGoals() {
+  localStorage.setItem('golfGoals', document.getElementById('goals').value);
+  alert('Goals saved!');
+}
+
+// Init
+document.getElementById('goals').value = localStorage.getItem('golfGoals') || '';
+updateStats();
+</script>
+</body>
+</html>
